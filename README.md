@@ -1,117 +1,128 @@
-# Indian Traffic Vehicle Detection System
+# Indian Traffic Vehicle Detection 🚦
 
-A web app that detects vehicles and people in road images with a **pretrained YOLOv8n** model.
-Flask serves both the REST API and a plain HTML/CSS/JavaScript dashboard.
-
-> **Scope:** "Indian Traffic" describes the intended use. The model was **not** trained or
-> fine-tuned by this project, and its accuracy on Indian traffic has **not been evaluated**.
+A computer vision-based web application that detects and counts vehicles and pedestrians in traffic images using YOLOv8, OpenCV, and Python.
 
 ## Features
-- Drag-and-drop or browse upload, with an adjustable confidence threshold
-- Bounding boxes with class labels and confidence scores
-- Original and detected images side by side, with download (JPEG)
-- Per-class counts, total objects and vehicles, average/highest/lowest confidence, inference time
-- Validation of file type, size (10 MB), resolution (40 MP) and threshold, with readable errors
-- Responsive layout for desktop and mobile
 
-## Setup (VS Code)
-Requirements: Python 3.10 to 3.12 recommended. No GPU needed.
+- Upload traffic images (JPG, JPEG, PNG).
+- Detect cars, motorcycles, buses, trucks, and pedestrians.
+- Display bounding boxes and confidence scores.
+- Show category-wise object counts.
+- Display original and processed images.
+- Download the detected output image.
+- Responsive and user-friendly interface.
 
-1. Unzip, then **File > Open Folder** and choose `indian-traffic-detection`.
-2. Open a terminal (**Terminal > New Terminal**) and create a virtual environment.
+## Technologies Used
 
-Windows (PowerShell):
+- Python
+- Flask
+- YOLOv8 (Ultralytics)
+- OpenCV
+- NumPy
+- HTML
+- CSS
+- JavaScript
 
-    py -m venv .venv
-    .venv\Scripts\Activate.ps1
-    pip install -r requirements.txt
-    python backend/app.py
+## Project Structure
 
-macOS / Linux:
+```text
+Indian-Traffic-Vehicle-Detection/
+│
+├── backend/
+│   ├── app.py
+│   └── requirements.txt
+│
+├── templates/
+│   └── index.html
+│
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   ├── js/
+│   │   └── app.js
+│   ├── uploads/
+│   └── results/
+│
+├── .gitignore
+└── README.md
+```
 
-    python3 -m venv .venv
-    source .venv/bin/activate
-    pip install -r requirements.txt
-    python backend/app.py
+## Installation and Setup
 
-3. Open http://127.0.0.1:5000. Stop the server with Ctrl+C.
+**1. Clone the repository**
 
-The first install downloads PyTorch, which is large. The weights are already in
-`backend/models/`. You can also press F5 to run (needs the Python extension, with `.venv`
-selected through **Python: Select Interpreter**).
+```bash
+git clone https://github.com/Sanikapatil1910/Indian-Traffic-Vehicle-Detection.git
+```
 
-### Troubleshooting
-| Problem | Fix |
-|---|---|
-| PowerShell blocks activation | `Set-ExecutionPolicy -Scope Process RemoteSigned`, then activate again |
-| Port 5000 busy (common on macOS) | PowerShell: `$env:PORT=8000; python backend/app.py`. macOS/Linux: `PORT=8000 python backend/app.py` |
-| `No module named ...` | Activate `.venv`, then reinstall requirements |
-| Torch fails to install | Use 64-bit Python 3.12 |
+**2. Navigate to the project folder**
 
-## Tests
+```bash
+cd Indian-Traffic-Vehicle-Detection
+```
 
-    python -m pytest -v
+**3. Create a virtual environment**
 
-The last test runs the model through Ultralytics. It is skipped if Ultralytics is not
-installed, so check that it shows PASSED, not SKIPPED. It uses a blank image, so it checks
-that the pipeline runs, not that detections are correct.
+```bash
+python -m venv .venv
+```
 
-## Model
-| Item | Detail |
-|---|---|
-| Model | YOLOv8n (Ultralytics), official `yolov8n.pt` release v8.3.0 |
-| Size | About 3.2 M parameters |
-| Input | 640 px (letterboxed) |
-| NMS IoU | 0.45 |
-| Default confidence | 0.25 |
-| Published accuracy | mAP50-95 of 37.3 on COCO val2017 (Ultralytics' figure for all 80 classes, not measured here) |
+**4. Activate the virtual environment**
 
-## Dataset
-The weights were trained on **COCO** (train2017, about 118,000 images, 80 classes).
-COCO is a general-purpose dataset, not a traffic or India-specific one.
-This project does no training and includes no dataset.
+Windows:
 
-## Supported classes
-| Shown as | COCO class (id) |
-|---|---|
-| Pedestrian | person (0) |
-| Bicycle | bicycle (1) |
-| Car | car (2) |
-| Motorcycle | motorcycle (3) |
-| Bus | bus (5) |
-| Truck | truck (7) |
+```powershell
+.venv\Scripts\activate
+```
 
-"Total vehicles" is every detection except pedestrians.
+**5. Install dependencies**
 
-## Limitations
-- **No auto-rickshaw class.** Autos may be missed or labelled as another vehicle. E-rickshaws,
-  tempos, tractors and carts are not supported either.
-- **"Pedestrian" means any person**, including riders, passengers and drivers.
-- Dense, occluded or distant traffic can cause missed or merged boxes, especially small two-wheelers.
-- Night, rain, glare, haze and motion blur are likely to reduce accuracy.
-- Confidence scores are not calibrated probabilities, and average confidence is **not accuracy**.
-- Single images only: no video, tracking or counting over time.
-- Runs on Flask's built-in server, for local use only.
+```bash
+pip install -r backend/requirements.txt
+```
 
-## Possible future work
-Fine-tune and evaluate on Indian data. One candidate is
-[UVH-26](https://huggingface.co/datasets/iisc-aim/UVH-26) from AIM @ IISc: Bengaluru CCTV frames
-with 14 vehicle classes, including three-wheelers (CC BY 4.0). Then report per-class precision,
-recall and mAP on a held-out split against this COCO baseline, using a shared class mapping.
+**6. Run the application**
 
-## API
-- `GET /api/health`
-- `POST /api/detect`: multipart form with `image` and optional `confidence` (0.05 to 0.95).
-  Returns the annotated image (data URL), detections and summary. Errors are `{"error": "..."}`.
+```bash
+cd backend
+python app.py
+```
 
-## Structure
+**7. Open in browser**
 
-    backend/    app.py (server), detector.py (inference), config.py, models/yolov8n.pt
-    frontend/   index.html, css/style.css, js/app.js
-    tests/      test_app.py
+```text
+http://127.0.0.1:5000
+```
 
-Uploads are processed in memory and not saved by the app.
+*Note: An internet connection is required on the first run to download the YOLOv8 model weights.*
 
-## Licence note
-Ultralytics YOLOv8 and its weights are licensed under AGPL-3.0 (commercial licences are
-available from Ultralytics). Check this before reusing or distributing the project.
+## Detection Classes
+
+- Person
+- Car
+- Motorcycle
+- Bus
+- Truck
+
+## How It Works
+
+1. Upload a traffic image.
+2. The Flask backend receives the image.
+3. YOLOv8 detects supported objects.
+4. OpenCV draws bounding boxes and labels.
+5. The application displays detection results and object counts.
+6. Download the processed image.
+
+## Future Enhancements
+
+- Real-time vehicle detection using video.
+- Traffic sign detection.
+- Road damage and pothole detection.
+- Model training using Indian traffic datasets.
+- Improved detection accuracy in crowded traffic conditions.
+
+## Author
+
+**Sanika Patil**
+
+GitHub: [Sanikapatil1910](https://github.com/Sanikapatil1910)
