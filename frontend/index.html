@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indian Traffic Vehicle Detection System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">Computer Vision Dashboard</p>
+    <h1>Indian Traffic <span>Vehicle Detection</span></h1>
+    <p class="sub">Pretrained YOLOv8n (COCO). Upload a road scene to detect vehicles and people.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <label id="dropzone" class="dropzone" for="file">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-5 5m5-5l5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+        <strong>Drag &amp; drop a traffic image</strong>
+        <span id="fileName">or click to browse. JPG, PNG, WEBP, BMP up to 10 MB</span>
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/bmp">
+      </label>
+      <div class="controls">
+        <label class="slider">Confidence threshold <output id="confOut">25%</output>
+          <input type="range" id="conf" min="0.05" max="0.95" step="0.05" value="0.25">
+        </label>
+        <div class="buttons">
+          <button id="detectBtn" class="btn primary" disabled>Detect objects</button>
+          <button id="resetBtn" class="btn">Reset</button>
+        </div>
+      </div>
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section class="images">
+      <figure class="card">
+        <figcaption>Original</figcaption>
+        <div class="frame"><img id="original" alt="Original upload" hidden><p class="placeholder">No image yet</p></div>
+      </figure>
+      <figure class="card">
+        <figcaption>Detected
+          <a id="download" class="btn small" hidden>Download</a>
+        </figcaption>
+        <div class="frame" id="resultFrame"><img id="result" alt="Detected objects" hidden><p class="placeholder">Results appear here</p><div class="spinner" hidden></div></div>
+      </figure>
+    </section>
+
+    <section id="stats" hidden>
+      <h2>Detection statistics</h2>
+      <div class="grid" id="counts"></div>
+      <div class="grid summary">
+        <div class="card stat"><span>Total objects</span><b id="total"></b></div>
+        <div class="card stat"><span>Total vehicles</span><b id="vehicles"></b></div>
+        <div class="card stat"><span>Average confidence</span><b id="avg"></b></div>
+        <div class="card stat"><span>Highest</span><b id="high"></b></div>
+        <div class="card stat"><span>Lowest</span><b id="low"></b></div>
+        <div class="card stat"><span>Inference time</span><b id="time"></b></div>
+      </div>
+      <div class="card">
+        <h3>All detections</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Class</th><th>Confidence</th><th>Box (x1, y1, x2, y2)</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="empty" hidden>No supported objects found. Try a lower threshold or a clearer image.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>Trained on COCO, not on Indian traffic. There is no auto-rickshaw class, and riders are counted as pedestrians.</footer>
+  <script src="js/app.js"></script>
+</body>
+</html>
